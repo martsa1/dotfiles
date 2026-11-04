@@ -24,7 +24,10 @@ vim: set filetype=nix ts=2 sw=2 tw=0 et :
     # stdenv.mkDerivation, and its `unpackPhase = ""` reads as *unset* to the
     # phase dispatcher (`${!curPhase:-$curPhase}`), so the source is unpacked
     # normally and the stock patchPhase applies this at -p1.
-    patches = [./patches/claude-picker-session-names.patch];
+    patches = [
+      ./patches/claude-picker-session-names.patch
+      ./patches/claude-picker-missing-procstart.patch
+    ];
 
     # The scripts call fzf/jq bare *and* preflight them with `command -v`, so
     # the store paths have to be on PATH rather than substituted at the call
