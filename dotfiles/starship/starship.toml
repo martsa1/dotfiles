@@ -5,6 +5,7 @@
 # Line 1 is an opaque current_line bar. Optional segments are islands on it,
 # each wrapped in ( ) so their arrows vanish when the segment is empty.
 format = """
+$shell\
 ($username[](fg:purple bg:current_line))\
 ([](fg:current_line bg:red)$hostname[](fg:red bg:current_line))\
 $directory\
@@ -44,6 +45,16 @@ pink =				'#ff79c6'
 purple =			'#bd93f9'
 red =				'#ff5555'
 yellow =			'#f1fa8c'
+
+# Shell flag: the red pill only appears outside zsh (empty zsh_indicator). The
+# trailing arrow into the username pill lives in the module format so it
+# vanishes together with the pill.
+[shell]
+disabled = false
+bash_indicator = "BASH"
+zsh_indicator = ""
+style = "bold bg:red fg:background"
+format = '[$indicator ]($style)[ ](fg:red bg:purple)'
 
 [username]
 show_always = true
