@@ -58,6 +58,14 @@ in
   ];
 
   programs = {
+    # Generate ~/.bashrc so HM bash integrations (the direnv hook, already
+    # enabled in sm.direnv) land somewhere. claude runs with SHELL=bash to work
+    # around its sandbox's zsh incompatibility; the bash snapshot then picks up
+    # project .envrc / nix-direnv envs like the zsh one did.
+    bash = {
+      enable = true;
+    };
+
     zsh = {
       enable = true;
       dotDir = config.home.homeDirectory; # Lock in legacy ~/.zshrc location
@@ -90,6 +98,9 @@ in
 
     starship = {
       enable = true;
+      # Not the HM default forever: claude runs with SHELL=bash (see bash above)
+      # and its prompt must keep rendering there, flagged by the shell module.
+      enableBashIntegration = true;
       enableZshIntegration = true;
     };
 
