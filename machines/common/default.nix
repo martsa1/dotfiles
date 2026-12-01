@@ -150,6 +150,14 @@ in
     git = {
       enable = true;
 
+      ignores = [
+        ".direnv/"
+        ".envrc"
+        "shell.nix"
+        "**/.claude/settings.local.json"
+        "**/.claude/.cc-writes/"
+      ];
+
       settings = {
         user.name = "Sam Martin-Brown";
         user.email = "Nivekkas@gmail.com";
@@ -164,10 +172,6 @@ in
         alias = {
           d = "diff";
         };
-
-        # ignores = [
-        #   "tags"
-        # ];
 
         # git mergetool uses the [mergetool "nvim"] section
         "mergetool \"nvim\"" = {
