@@ -4,7 +4,7 @@
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
     # nixpkgs.url = "github:nixos/nixpkgs/master";
-    nixpkgs.url = "github:nixos/nixpkgs/71d3a972235eef25e263deefa7b85752219a2930";
+    nixpkgs.url = "github:nixos/nixpkgs/59d3409d1e52c5c27cf32e0eabb9a5146d198b65";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable-small";
 
@@ -156,6 +156,15 @@
         polybar-mute = prev.callPackage ./pkgs/polybar-mute {};
         polybar-spotify = prev.callPackage ./pkgs/polybar-spotify {};
         rofi-dracula-theme = prev.callPackage ./pkgs/rofi-dracula-theme {};
+
+        # Drop once nixpkgs ships >= 7.46.0: Notion refuses to start on older builds (NixOS/nixpkgs#594024).
+        notion-app = prev.notion-app.overrideAttrs (finalAttrs: _: {
+          version = "7.46.0";
+          src = prev.fetchurl {
+            url = "https://desktop-release.notion-static.com/Notion-arm64-${finalAttrs.version}.zip";
+            hash = "sha512-SdiKgVhJnvynx6eu6vSBAWY8Pi1TSOL8AsKUlEC6VtlmGha4ZRaTQC+oo59kWk3i9caZsLnDYRyzFz1Yr6yTPg==";
+          };
+        });
       })
     ];
 
