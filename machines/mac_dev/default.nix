@@ -36,6 +36,7 @@
     kubectl
     kubernetes-helm
     mongodb-compass
+    mongosh
     nmap
     notion-app
     postgresql
