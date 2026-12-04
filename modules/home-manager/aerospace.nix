@@ -9,12 +9,56 @@
 
   alacritty = "${pkgs.alacritty.outPath}/bin/alacritty";
 
+  # Before 5.7 the keyboard event tap is active, not listen-only: a stuck instance blocks all typing.
+  autoraise =
+    if lib.versionOlder pkgs.autoraise.version "5.7"
+    then
+      pkgs.autoraise.overrideAttrs (_: rec {
+        version = "5.7";
+        src = pkgs.fetchFromGitHub {
+          owner = "sbmpost";
+          repo = "AutoRaise";
+          rev = "v${version}";
+          hash = "sha256-rD/zG2kR2G8IA9nt16ehPiDq9NUf/bOd9F29yqGYwcw=";
+        };
+      })
+    else pkgs.autoraise;
+
+  # exec-and-forget children outlive AeroSpace, so each restart would otherwise stack another copy.
+  # Waits for the old copy to exit: borders refuses to start while another instance is alive.
+  startHelper = name: pattern: cmd:
+    pkgs.writeShellScript "aerospace-start-${name}" ''
+      /usr/bin/pkill -f '${pattern}'
+      for _ in $(/usr/bin/seq 50); do
+        /usr/bin/pgrep -qf '${pattern}' || break
+        /bin/sleep 0.1
+      done
+      exec ${cmd}
+    '';
+
+  helpers = [
+    (startHelper "discretescroll" "^/nix/store/[a-z0-9]{32}-discrete-scroll-[^/]*/bin/discretescroll"
+      "${pkgs.discrete-scroll}/bin/discretescroll")
+    (startHelper "autoraise" "^/nix/store/[a-z0-9]{32}-autoraise-[^/]*/bin/autoraise"
+      "${autoraise}/bin/autoraise -delay 2")
+    (startHelper "borders" "^/nix/store/[a-z0-9]{32}-JankyBorders-[^/]*/bin/borders"
+      "${pkgs.jankyborders}/bin/borders")
+  ];
+
 in {
   options.sm.aerospace = {
     enable = lib.mkEnableOption "Sams Aersopace config";
   };
 
   config = lib.mkIf cfg.enable {
+    # reload-config does not rerun after-startup-command, so restart AeroSpace when a helper changes.
+    home.file.".local/state/aerospace/helpers" = {
+      text = lib.concatLines (map toString helpers);
+      onChange = ''
+        /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.aerospace" || true
+      '';
+    };
+
     programs.aerospace = {
       enable = true;
       launchd = {
@@ -25,11 +69,7 @@ in {
       settings = {
         # You can use it to add commands that run after AeroSpace startup.
         # Available commands : https://nikitabobko.github.io/AeroSpace/commands
-        after-startup-command = [
-          "exec-and-forget ${pkgs.discrete-scroll}/bin/discretescroll"
-          "exec-and-forget ${pkgs.autoraise}/bin/autoraise -delay 2"
-          "exec-and-forget ${pkgs.jankyborders}/bin/borders"
-        ];
+        after-startup-command = map (h: "exec-and-forget ${h}") helpers;
 
         # Start AeroSpace at login
         start-at-login = true;
