@@ -22,6 +22,11 @@ in
 
   nixpkgs.overlays = outputs.overlays ;
 
+  # Alacritty config lives in the sm.alacritty module. Every machine has wanted
+  # it so far, so common opts in; opt out per machine with
+  # `sm.alacritty.enable = lib.mkForce false;`.
+  sm.alacritty.enable = true;
+
   # Various packages I want my user to have access to
   home.packages = with pkgs; [
     curl
@@ -102,10 +107,6 @@ in
       # and its prompt must keep rendering there, flagged by the shell module.
       enableBashIntegration = true;
       enableZshIntegration = true;
-    };
-
-    alacritty = {
-      enable = true;
     };
 
     neovim = {
@@ -217,7 +218,6 @@ in
   xdg.configFile = {
     "nix/nix.conf".source = ../../nix.conf;
     "nixpkgs/config.nix".source = ../../config.nix;
-    "alacritty/alacritty.toml".source = ../../dotfiles/alacritty/alacritty.toml;
     "starship.toml".source = ../../dotfiles/starship/starship.toml;
     "starship-narrow.toml".source = (pkgs.formats.toml {}).generate "starship-narrow.toml" (import ../../dotfiles/starship/narrow.nix {inherit lib;});
   };

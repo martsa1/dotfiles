@@ -14,6 +14,7 @@
 # `sm.<name>.enable = false;`.
 {
   aerospace = import ./aerospace.nix;
+  alacritty = import ./alacritty.nix;
   direnv = import ./direnv.nix;
   i3-config = import ./i3-config.nix;
   rofi = import ./rofi.nix;
