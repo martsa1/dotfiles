@@ -14,12 +14,14 @@
     username = home.username;
   };
 
-  # 4K panel (3840x2160, 13.3in, ~332dpi -> DPR ~3.46), so the module's 12.0pt
-  # default renders ~55px and reads big. This is what 10 ctrl+- presses landed
-  # at (each press = 1 device px = 0.75/DPR pt at this DPR). If it looks off
-  # after a switch, nudge in 0.25 steps -- the plausible range is 9.5-10.0
-  # depending on whether the DPR snaps to a round value.
-  sm.alacritty.fontSize = 9.8;
+  # X runs this 4K panel (13.3in) forced to 1920x1080 via the displayManager
+  # setupCommand, so effective DPI is ~165 and each ctrl+/- press moves
+  # 72/165 = 0.44pt. 7.35 = the module's old 3.0pt mistake plus the 10 presses
+  # needed to fix it, measured live (a fresh 3.0pt window next to the tuned one
+  # gave pitch ratio 21/9 = 2.33 -> 7.0-7.3pt, confirming the arithmetic).
+  # Numbers look small next to other machines' 12.0 -- that's the low-res mode
+  # on a dense panel, not a typo. Nudge in 0.25 steps if it needs tuning.
+  sm.alacritty.fontSize = 7.35;
 
   # Setup core details for home-manager
   home.stateVersion = "22.05";
