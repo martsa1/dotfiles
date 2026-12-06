@@ -14,6 +14,13 @@
     username = home.username;
   };
 
+  # 4K panel (3840x2160, 13.3in, ~332dpi -> DPR ~3.46), so the module's 12.0pt
+  # default renders ~55px and reads big. This is what 10 ctrl+- presses landed
+  # at (each press = 1 device px = 0.75/DPR pt at this DPR). If it looks off
+  # after a switch, nudge in 0.25 steps -- the plausible range is 9.5-10.0
+  # depending on whether the DPR snaps to a round value.
+  sm.alacritty.fontSize = 9.8;
+
   # Setup core details for home-manager
   home.stateVersion = "22.05";
 
@@ -33,6 +40,7 @@
     openspec
     prusa-slicer
     steam
+    t3code
     teams-for-linux
     vlc
     yubioath-flutter

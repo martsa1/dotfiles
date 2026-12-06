@@ -14,6 +14,12 @@ vim: set filetype=nix ts=2 sw=2 tw=0 et :
 in {
   options.sm.alacritty = {
     enable = lib.mkEnableOption "Sams alacritty config";
+
+    fontSize = lib.mkOption {
+      type = lib.types.float;
+      default = 12.0;
+      description = "Terminal font size; override per machine for display scaling.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -73,7 +79,7 @@ in {
         };
 
         font = {
-          size = 12.0;
+          size = cfg.fontSize;
 
           bold = {
             family = "FiraMono Nerd Font";

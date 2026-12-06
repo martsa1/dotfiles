@@ -111,7 +111,7 @@ in {
         # extkeys only buys anything from terminals that speak xterm
         # modifyOtherKeys -- Alacritty speaks only the kitty keyboard protocol,
         # which tmux does not, so Shift+Enter there is bound terminal-side in
-        # dotfiles/alacritty/alacritty.toml instead.
+        # modules/home-manager/alacritty.nix (sm.alacritty) instead.
         # https://code.claude.com/docs/en/terminal-config#configure-tmux
         set -g allow-passthrough on
         set -s extended-keys on

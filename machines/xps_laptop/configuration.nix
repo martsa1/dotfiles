@@ -127,6 +127,16 @@
   };
   services.displayManager.defaultSession = "none+i3";
 
+  # xdg-desktop-portal: flameshot >= 14 captures through the Screenshot portal
+  # and fails with "Could not locate the org.freedesktop.portal.Desktop
+  # service" when no portal backend is installed. gtk is the standard backend
+  # for standalone WMs; "*" keeps pre-1.17 backend-selection behaviour.
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*";
+  };
+
   services.earlyoom.enable = true;
 
   security.sudo.extraConfig = "Defaults pwfeedback";
