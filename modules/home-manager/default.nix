@@ -20,4 +20,5 @@
   rofi = import ./rofi.nix;
   ssh = import ./ssh.nix;
   tmux = import ./tmux.nix;
+  zsh = import ./zsh.nix;
 }

@@ -9,6 +9,10 @@
   home.username = "sam";
   home.homeDirectory = "/home/sam";
 
+  # Standalone HM eval needs its own unfree gate (the NixOS
+  # configuration.nix setting doesn't apply to mkHome evals).
+  nixpkgs.config.allowUnfree = true;
+
   # Various packages I want my user to have access to
   home.packages = with pkgs; [
   ];

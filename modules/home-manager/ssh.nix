@@ -21,7 +21,9 @@ in {
       settings = {
         "*" = {
           forwardAgent = false;
-          addKeysToAgent = "no";
+          # Keys land in the agent on first use: replaces the per-shell
+          # `ssh-add` the old dotfiles/zsh/ssh_agent.zsh script did.
+          addKeysToAgent = "yes";
           compression = false;
           serverAliveInterval = 0;
           serverAliveCountMax = 3;

@@ -4,7 +4,7 @@
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
     # nixpkgs.url = "github:nixos/nixpkgs/master";
-    nixpkgs.url = "github:nixos/nixpkgs/8edbde5d8e0248ccb48420abd9c46d2569577aaa";
+    nixpkgs.url = "github:nixos/nixpkgs/0239e8531fa85b5e6c75eb4bac462c20a9aae230";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable-small";
 
@@ -95,6 +95,19 @@
       url = "github:yuxqiu/omp-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Zsh plugins not packaged in nixpkgs, loaded via programs.zsh.plugins
+    # in modules/home-manager/zsh.nix. flake = false: plain repo checkouts,
+    # pinned by the lock and bumpable with scripts/bump-flake-lock.
+    zsh-auto-notify = {
+      url = "github:MichaelAquilina/zsh-auto-notify";
+      flake = false;
+    };
+
+    zsh-pip-completion = {
+      url = "github:srijanshetty/zsh-pip-completion";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -110,6 +123,8 @@
     nixpkgs,
     pulseaudio-listener,
     omp-nix,
+    zsh-auto-notify,
+    zsh-pip-completion,
     ...
   } @ inputs: let
     inherit (self) outputs;

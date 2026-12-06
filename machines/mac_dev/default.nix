@@ -173,6 +173,10 @@
         "*" = {
           identitiesOnly = true;
           forwardAgent = false;
+          # Keys land in the agent on first use: replaces the per-shell
+          # `ssh-add` the old dotfiles/zsh/ssh_agent.zsh script did (the
+          # script went away with the sm.zsh migration).
+          addKeysToAgent = "yes";
           hashKnownHosts = false;
           userKnownHostsFile = "~/.ssh/known_hosts";
           controlMaster = "no";

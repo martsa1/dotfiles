@@ -9,6 +9,10 @@
 }: {
   home.username = "sam";
   home.homeDirectory = "/home/sam";
+
+  # Standalone HM eval needs its own unfree gate (the NixOS
+  # configuration.nix setting doesn't apply to mkHome evals).
+  nixpkgs.config.allowUnfree = true;
   home.stateVersion = "22.05";
 
   imports = [

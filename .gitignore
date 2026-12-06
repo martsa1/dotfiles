@@ -7,3 +7,7 @@ result-*
 
 # Ignore direnv stuff
 .direnv/
+.claude
+.omp
+.pi
+openspec/

@@ -27,6 +27,11 @@ in
   # `sm.alacritty.enable = lib.mkForce false;`.
   sm.alacritty.enable = true;
 
+  # Zsh lives in the sm.zsh module (modules/home-manager/zsh.nix): declarative
+  # rc, nix-managed plugins, no zplug, no runtime sourcing of dotfiles/zsh.
+  # Default-on, so this line is documentation as much as configuration.
+  sm.zsh.enable = true;
+
   # Various packages I want my user to have access to
   home.packages = with pkgs; [
     curl
@@ -59,7 +64,6 @@ in
     tldr
     universal-ctags
     vifm
-    zplug
   ];
 
   programs = {
@@ -69,35 +73,14 @@ in
     # project .envrc / nix-direnv envs like the zsh one did.
     bash = {
       enable = true;
-    };
-
-    zsh = {
-      enable = true;
-      dotDir = config.home.homeDirectory; # Lock in legacy ~/.zshrc location
-      oh-my-zsh.enable = false;
-      zplug.enable = true;
-
-      initContent = lib.mkMerge [
-        # Try to avoid relying on random system-wide settings...
-        (lib.mkBefore ''
-          zmodload zsh/zle 2>/dev/null || true
-          setopt NO_GLOBAL_RCS
-          setopt ZLE
-        '')
-        # Ensure ZSH setup pulls in my dotfiles stuff...
-        ''
-          export NIX_PATH=nixpkgs=${pkgs.path}:$NIX_PATH
-          if [ -f "$HOME/.config/home-manager/dotfiles/zsh/zshrc" ]; then
-            source "$HOME/.config/home-manager/dotfiles/zsh/zshrc"
-          fi
-        ''
-      ];
-
-      envExtra = ''
-        if [[ -o login ]]; then
-        else
-          source "$HOME/.config/home-manager/dotfiles/zsh/envs.zsh"
-        fi
+      # Same "source once" guard self-heal as sm.zsh does for zsh (see the
+      # envExtra comment in modules/home-manager/zsh.nix): tmux-resurrect
+      # restores bash panes that inherit a stale __HM_SESS_VARS_SOURCED from
+      # the tmux server, which would otherwise freeze LANG/PATH forever and
+      # break readline's prompt width accounting (same artifact as zle's).
+      bashrcExtra = ''
+        unset __HM_SESS_VARS_SOURCED
+        . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
       '';
     };
 
@@ -231,7 +214,11 @@ in
   # home-manager module, on by default for every machine.
 
   home.language = {
-    base = "en-gb";
+    # Must be a real locale name (en_GB.UTF-8 exists in the system locales);
+    # "en-gb" silently degrades to the C locale, which breaks zle's prompt
+    # width accounting (the starship ❯ gets miscounted and typing overwrites
+    # it). This used to be masked by envs.zsh force-exporting LANG/LC_ALL.
+    base = "en_GB.UTF-8";
   };
 
   # Enable bat and theme it with dracula

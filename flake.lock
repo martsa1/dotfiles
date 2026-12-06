@@ -347,7 +347,9 @@
         "sops-nix": "sops-nix",
         "systems": "systems",
         "tmux-claude-hatch": "tmux-claude-hatch",
-        "treefmt-nix": "treefmt-nix"
+        "treefmt-nix": "treefmt-nix",
+        "zsh-auto-notify": "zsh-auto-notify",
+        "zsh-pip-completion": "zsh-pip-completion"
       }
     },
     "sops-nix": {
@@ -418,6 +420,38 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "zsh-auto-notify": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1750669386,
+        "narHash": "sha256-s3TBAsXOpmiXMAQkbaS5de0t0hNC1EzUUb0ZG+p9keE=",
+        "owner": "MichaelAquilina",
+        "repo": "zsh-auto-notify",
+        "rev": "b51c934d88868e56c1d55d0a2a36d559f21cb2ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MichaelAquilina",
+        "repo": "zsh-auto-notify",
+        "type": "github"
+      }
+    },
+    "zsh-pip-completion": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1419003233,
+        "narHash": "sha256-PHf0lNT5CXsPdGFUbm893ts0TRhO+i3o4PtSJ0KX/fU=",
+        "owner": "srijanshetty",
+        "repo": "zsh-pip-completion",
+        "rev": "867c7c10e84ded7c557cc125cdee846df67a8cb2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "srijanshetty",
+        "repo": "zsh-pip-completion",
         "type": "github"
       }
     }

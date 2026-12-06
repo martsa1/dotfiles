@@ -2,6 +2,7 @@
   config,
   inputs,
   pkgs,
+  lib,
   ...
 }: rec {
   imports = [
@@ -41,7 +42,7 @@
     ninja
     nix-output-monitor
     nixgl.nixGLIntel
-    nodePackages.typescript-language-server
+    typescript-language-server
     nomacs
     obsidian
     openconnect
@@ -142,10 +143,14 @@
     # these programs won't have the correct sessionVariables present
     bash.enable = true;
 
-    # Machine specific overrides to that in common
+    # Machine specific overrides to that in common. (userName/userEmail
+    # moved into settings.user: the legacy git options were removed from
+    # home-manager and now fail evaluation.)
     git = {
-      userName = "Sam Martin-Brown";
-      userEmail = pkgs.lib.mkForce "sam.martin@withsecure.com";
+      settings.user = {
+        name = pkgs.lib.mkForce "Sam Martin-Brown";
+        email = pkgs.lib.mkForce "sam.martin@withsecure.com";
+      };
 
       signing.signByDefault = true;
       # Setting this option might override default signing key selection...?
@@ -159,6 +164,10 @@
       settings = {
         "*" = {
           identitiesOnly = true;
+          # Keys land in the agent on first use: replaces the per-shell
+          # `ssh-add` the old dotfiles/zsh/ssh_agent.zsh script did (the
+          # script went away with the sm.zsh migration).
+          addKeysToAgent = "yes";
         };
         "github.com" = {
           identityFile = "~/.ssh/id_rsa.github";
@@ -181,13 +190,18 @@
       };
     };
 
-    # Seemingly needed for work machine to find all ZSH aliases, see here for more:
-    # https://github.com/nix-community/home-manager/issues/2562#issuecomment-1009381061
+    # Profile-directory fpath entries, kept as a workaround for completions
+    # not being found on this machine (see HM issue 2562). The old
+    # initExtraBeforeCompInit option was removed from home-manager; the
+    # replacement is an initContent band at order 550, which merges with the
+    # sm.zsh module's own 550 band and still runs before compinit.
     zsh = {
-      initExtraBeforeCompInit = ''
-        fpath+=("${config.home.profileDirectory}"/share/zsh/site-functions "${config.home.profileDirectory}"/share/zsh/$ZSH_VERSION/functions "${config.home.profileDirectory}"/share/zsh/vendor-completions)
-      '';
-      initContent = "setopt monitor";
+      initContent = lib.mkMerge [
+        (lib.mkOrder 550 ''
+          fpath+=("${config.home.profileDirectory}"/share/zsh/site-functions "${config.home.profileDirectory}"/share/zsh/$ZSH_VERSION/functions "${config.home.profileDirectory}"/share/zsh/vendor-completions)
+        '')
+        "setopt monitor"
+      ];
     };
   };
 
@@ -237,7 +251,7 @@
   programs.gpg.enable = true;
   services.gpg-agent = {
     enable = true;
-    pinentry.package = pkgs.pinentry;
+    pinentry.package = pkgs.pinentry-qt;
     grabKeyboardAndMouse = true;
   };
 
