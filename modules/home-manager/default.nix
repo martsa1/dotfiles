@@ -17,6 +17,7 @@
   alacritty = import ./alacritty.nix;
   direnv = import ./direnv.nix;
   i3-config = import ./i3-config.nix;
+  pi = import ./pi.nix;
   rofi = import ./rofi.nix;
   ssh = import ./ssh.nix;
   tmux = import ./tmux.nix;
