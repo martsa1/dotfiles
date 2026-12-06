@@ -340,6 +340,12 @@
     '';
   };
 
+  # pi sandbox host support: /bin/bash symlink (pi-sandbox's broker hardcodes
+  # it) + system-path enforcement tools (the sandbox masks $HOME, so
+  # home-profile binaries are invisible inside it). Centralized in
+  # nixosModules.pi-sandbox-host; flip this one line to opt the host in.
+  sm.pi-sandbox-host.enable = true;
+
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
   # on your system were taken. It‘s perfectly fine and recommended to leave
