@@ -7,14 +7,6 @@
     arc-icon-theme
     arc-theme
     autojump
-    # The pi-sandbox extension masks $HOME inside its bubblewrap namespace, so
-    # its enforcement tools must live on system paths (/run/current-system/sw)
-    # to be visible to sandboxed commands — matching upstream's expectation of
-    # distro packages (apt-get install bubblewrap socat ripgrep). Home-profile
-    # copies are not sufficient.
-    bubblewrap
-    ripgrep
-    socat
     curl
     fd
     feh
