@@ -152,6 +152,9 @@ bindsym $mod+m mode "Move Window"
 bindsym $mod+Next workspace next
 bindsym $mod+Prior workspace prev
 
+# Jump back to the previously focused workspace (parity with Aerospace alt-tab)
+bindsym $mod+Tab workspace back_and_forth
+
 # Cycling through all workspaces on the current monitor
 bindsym $mod+Shift+Next workspace next_on_output
 bindsym $mod+Shift+Prior workspace prev_on_output
