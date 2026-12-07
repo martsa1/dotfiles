@@ -275,6 +275,23 @@ in {
           # Worktrunk shell integration
           if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
+          ${lib.optionalString config.programs.starship.enable ''
+            # Switch to the compact starship config in panes narrower than 120 columns.
+            # An explicit STARSHIP_CONFIG (e.g. previewing a config) is left alone.
+            if [[ -z $STARSHIP_CONFIG ]]; then
+              _starship_width_config() {
+                local narrow=$HOME/.config/starship-narrow.toml
+                if (( COLUMNS < 120 )) && [[ -r $narrow ]]; then
+                  export STARSHIP_CONFIG=$narrow
+                else
+                  unset STARSHIP_CONFIG
+                fi
+              }
+              autoload -Uz add-zsh-hook
+              add-zsh-hook precmd _starship_width_config
+            fi
+          ''}
+
           ${lib.optionalString cfg.workIntegration.enable ''
             # Machine-local work overrides (kept from the old zshrc and
             # aliases.zsh). Files stay machine-local, outside the closure.
