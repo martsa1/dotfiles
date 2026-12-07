@@ -68,16 +68,16 @@ in {
     # loop (was the zsh-completions zplug entry). No sourcing needed.
     home.packages = [pkgs.zsh-completions];
 
-    # One-time migration: HM's default history path (~/.zsh_history)
-    # replaces the legacy ~/.histfile from the hand-written zshrc. Copy
-    # once, never delete the source, so the worst case is a few
-    # post-switch entries left behind in the old file.
+    # Merge the legacy ~/.histfile into ~/.zsh_history, then delete it; its
+    # absence is the "done" marker. ~/.zsh_history may already exist (macOS
+    # /etc/zshrc defaults HISTFILE to it), so this merges rather than copies.
     home.activation.migrateHistfile =
       config.lib.dag.entryAfter ["writeBoundary"]
       ''
-        if [ -f "${config.home.homeDirectory}/.histfile" ] && [ ! -f "${config.home.homeDirectory}/.zsh_history" ]; then
-          cp -p "${config.home.homeDirectory}/.histfile" "${config.home.homeDirectory}/.zsh_history"
-          chmod 600 "${config.home.homeDirectory}/.zsh_history" || true
+        if [ -f "${config.home.homeDirectory}/.histfile" ]; then
+          run ${pkgs.python3.interpreter} -I ${./zsh/migrate_histfile.py} \
+            "${config.home.homeDirectory}/.histfile" "${config.home.homeDirectory}/.zsh_history" \
+            || warnEcho "zsh history migration failed; ~/.histfile left in place"
         fi
       '';
 
