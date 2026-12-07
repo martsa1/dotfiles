@@ -26,5 +26,5 @@
   };
 
   # Setup core details for home-manager
-  home.stateVersion = "22.05";
+  home.stateVersion = "26.05";
 }

@@ -144,6 +144,7 @@ in
 
     git = {
       enable = true;
+      signing.format = "openpgp";
 
       ignores = [
         ".direnv/"
