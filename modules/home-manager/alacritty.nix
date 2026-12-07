@@ -104,11 +104,10 @@ in {
           # which Alacritty has never implemented -- so inside tmux Shift+Enter
           # arrives as a bare CR. Sending ESC+CR (Alt+Enter) instead passes
           # through tmux and Claude reads it as a newline.
-          # The double backslashes survive to TOML as \u001b / \r escape
-          # sequences; the HM module post-processes the generated file so the
-          # escapes are emitted unescaped for alacritty's TOML parser.
+          # Real ESC/CR characters (Nix has no \u escape), so the TOML
+          # generator escapes them itself.
           {
-            chars = "\\u001b\\r";
+            chars = builtins.fromJSON ''"\u001b\r"'';
             key = "Enter";
             mods = "Shift";
           }
