@@ -24,6 +24,18 @@
   # "max" if you'd prefer smaller text once you see it.
   boot.loader.systemd-boot.consoleMode = "0";
 
+  # NixOS 26.11 injects `lsm=landlock,yama,bpf` via the security.lsm module
+  # default, which excludes the lockdown LSM. Kernel >= 7.3 now builds the
+  # lockdown LSM, and with no locked_down hook registered,
+  # security_locked_down() denies hibernation: /sys/power/disk reports
+  # [disabled], `systemctl hibernate` fails with "not configured or
+  # configuration is not supported by kernel" (silent EPERM even as root).
+  # Kernel 7.2.9 didn't build the LSM at all, which is why this only broke
+  # with the 2026-11-17 generation. Adding "lockdown" here re-registers the
+  # hook (at level none — Secure Boot is off) and restores hibernation. The
+  # module still appends "bpf" last on its own.
+  security.lsm = [ "lockdown" ];
+
   # Add home lan rootCA
   security.pki = {
     certificateFiles = [
