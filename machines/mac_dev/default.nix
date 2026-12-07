@@ -47,6 +47,7 @@
     slack
     spotify
     ssm-session-manager-plugin
+    t3code
     terraform
     terraform-docs
     tree
