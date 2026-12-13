@@ -322,10 +322,21 @@
     };
   };
 
+  # TODO: switch the firewall to the nftables backend (networking.nftables.enable = true, extraCommands -> extraInputRules, then test docker/k3s/tailscale/mullvad).
   # Open ports in the firewall.
   networking.firewall.allowedTCPPorts = [
     8000
   ];
+
+  # T3 Code's desktop server (mobile app pairing). The server binds
+  # 0.0.0.0:3773; this admits it only from the home LAN subnet, on any
+  # interface (wifi or ethernet). Device pairing (t3 pair QR) is the auth,
+  # and the server speaks plain HTTP — keep the scope tight.
+  # extraCommands is iptables-backend-only, which is this host's backend
+  # (no networking.nftables.enable / services.firewalld here).
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp --dport 3773 -s 172.16.1.0/24 -j nixos-fw-accept
+  '';
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
