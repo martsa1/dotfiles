@@ -7,4 +7,5 @@
   k3s = import ./k3s.nix;
   comin = import ./comin.nix;
   nfs = import ./nfs.nix;
+  pi-sandbox-host = import ./pi-sandbox-host.nix;
 }
