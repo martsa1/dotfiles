@@ -60,17 +60,6 @@
   programs = {
     claude-code = {
       enable = true;
-      # claude's Linux sandbox inner script uses `exec 3<&- || exit 126`, which
-      # has bash semantics; under zsh the fd-close fails and every sandboxed
-      # command dies with a silent exit 126. Pin SHELL to bash for claude only.
-      # Fixed upstream in claude-code 2.1.336 (present through 2.1.335); still
-      # needed here because nixos-unstable hasn't carried 2.1.336 yet. Remove
-      # this override once the pin crosses that version.
-      package = pkgs.claude-code.overrideAttrs (old: {
-        postFixup = (old.postFixup or "") + ''
-          wrapProgram "$out/bin/claude" --set SHELL /run/current-system/sw/bin/bash
-        '';
-      });
     };
 
     git = {
