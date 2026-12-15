@@ -52,6 +52,7 @@
     terraform-docs
     tree
     uv
+    watch
     worktrunk
     yq
     zstd

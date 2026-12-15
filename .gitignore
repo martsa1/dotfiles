@@ -11,3 +11,4 @@ result-*
 .omp
 .pi
 openspec/
+.DS_Store
