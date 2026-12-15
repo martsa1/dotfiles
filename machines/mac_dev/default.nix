@@ -1,5 +1,5 @@
 # vim: set filetype=nix ts=2 sw=2 tw=0 et :
-{pkgs, lib, ...}: {
+{pkgs, lib, config, ...}: {
 
   imports = [
     ../mac_base
@@ -11,6 +11,7 @@
   home.packages = with pkgs; [
     # _1password-gui  -- Fails detecting it's not installed in the right place...
     # teams -- Fails to store login data for unknown reasons...
+    # slack, teams -- installed and kept by Intune into /Applications; a nix copy duplicates them
     # claude-agent-acp
     # cloudflare-warp  # This is the front-end only, needs the server component. Try with homebrew
     ast-grep
@@ -44,7 +45,6 @@
     prek
     redpanda-client
     signal-desktop
-    slack
     spotify
     ssm-session-manager-plugin
     t3code
@@ -161,6 +161,24 @@
         #   };
         # };
       };
+    };
+
+    # `open -a` so extra args pass through, e.g. `ff https://example.com`.
+    zsh.shellAliases = let
+      hmApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
+    in {
+      ff = "open -a '${hmApps}/Firefox.app'";
+      signal = "open -a '${hmApps}/Signal.app'";
+      spotify = "open -a '${hmApps}/Spotify.app'";
+      notion = "open -a '${hmApps}/Notion.app'";
+      compass = "open -a '${hmApps}/MongoDB Compass.app'";
+      # `-app` where the bare name is already a CLI on PATH.
+      dbeaver-app = "open -a '${hmApps}/dbeaver.app'";
+      t3-app = "open -a '${hmApps}/T3 Code (Beta).app'";
+      claude-app = "open -a /Applications/Claude.app";
+      vpn = "open -a /Applications/Tunnelblick.app";
+      slack = "open -a /Applications/Slack.app";
+      teams = "open -a '/Applications/Microsoft Teams.app'";
     };
 
     granted = {
