@@ -28,16 +28,19 @@
   subagentsSpec = "npm:pi-subagents" + lib.optionalString (cfg.extensions.subagents.version != null) "@${cfg.extensions.subagents.version}";
   mcpAdapterSpec = "npm:pi-mcp-adapter" + lib.optionalString (cfg.extensions.mcpAdapter.version != null) "@${cfg.extensions.mcpAdapter.version}";
   webAccessSpec = "npm:pi-web-access" + lib.optionalString (cfg.extensions.webAccess.version != null) "@${cfg.extensions.webAccess.version}";
+  permissionsSpec = "npm:@gotgenes/pi-permission-system" + lib.optionalString (cfg.permissions.version != null) "@${cfg.permissions.version}";
 
   desiredPackages =
     lib.optional cfg.sandbox.enable sandboxSpec
     ++ lib.optional cfg.extensions.subagents.enable subagentsSpec
     ++ lib.optional cfg.extensions.mcpAdapter.enable mcpAdapterSpec
     ++ lib.optional cfg.extensions.webAccess.enable webAccessSpec
+    ++ lib.optional cfg.permissions.enable permissionsSpec
     ++ map (e: e.spec) cfg.extensions.extra;
 
   needNode =
     cfg.sandbox.enable
+    || cfg.permissions.enable
     || cfg.extensions.subagents.enable
     || cfg.extensions.mcpAdapter.enable
     || cfg.extensions.webAccess.enable
@@ -94,6 +97,53 @@
             else (sched.enabled or false);
         };
     };
+
+  # ~/.pi/agent/extensions/pi-permission-system/config.json — the port of
+  # Sam's Claude permission deny list (settings.json permissions.deny) plus the
+  # workflow guards from CLAUDE.md made mechanical. builtins.toJSON emits keys
+  # alphabetically; for these sets alphabetical order happens to place broad
+  # catch-alls ("git push *", "*.env.*") before their specific overrides
+  # ("git push origin main", "*.env.example"), which the extension needs since
+  # the LAST matching pattern wins. Verified per-set in task 4.2.
+  permissionConfig = {
+    "$schema" = "https://raw.githubusercontent.com/gotgenes/pi-packages/main/packages/pi-permission-system/schemas/permissions.schema.json";
+    permission = {
+      "*" = "allow";
+      path = {
+        "*.env" = "deny";
+        "*.env.*" = "deny";
+        "*.env.example" = "allow";
+        "*.key" = "deny";
+        "*.p12" = "deny";
+        "*.pem" = "deny";
+        "*.pfx" = "deny";
+        ".secrets" = "deny";
+        "secrets.json" = "deny";
+        "secrets.yaml" = "deny";
+      };
+      bash = {
+        "curl *| bash*" = "deny";
+        "curl *|bash*" = "deny";
+        "curl *| sh*" = "deny";
+        "curl *|sh*" = "deny";
+        "dd *" = "deny";
+        "git add *" = "ask";
+        "git commit *" = "ask";
+        "git push *" = "ask";
+        "git push origin main" = "deny";
+        "mkfs *" = "deny";
+        "rm -fr *" = "deny";
+        "rm -rf *" = "deny";
+        "sudo *" = "deny";
+        "tofu *" = "deny";
+        "wget *| bash*" = "deny";
+        "wget *|bash*" = "deny";
+        "wget *| sh*" = "deny";
+        "wget *|sh*" = "deny";
+      };
+      external_directory."*" = "ask";
+    };
+  } // cfg.permissions.rules;
 
   # Domain-syntax gate: domains/patterns are validated again (fail-closed) by
   # the extension at load; this catches typos at build time.
@@ -307,6 +357,52 @@ in {
         description = "Additional extensions provisioned with the same install/remove contract.";
       };
     };
+
+    permissions = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Provision @gotgenes/pi-permission-system — tool-call allow/ask/deny
+          enforcement with the ported Claude permission rules (secret-file
+          path denies, destructive-command denies, git workflow asks).
+        '';
+      };
+      version = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "55.0.0";
+        description = "Pin the permission extension version (recommended: it is fast-moving).";
+      };
+      manageConfig = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Generate the permission config file; disable to hand-edit. The extension's self-protection asks a human if the agent tries to edit it either way.";
+      };
+      rules = lib.mkOption {
+        type = jsonFormat.type;
+        default = {};
+        description = ''
+          Extra permission rules merged over the generated defaults (last
+          matching pattern wins; maps merge recursively, passthrough entries
+          take precedence). Only schema-known fields are emitted — unknown
+          root keys are silently stripped by the extension's zod loader.
+        '';
+      };
+    };
+
+    instructions = {
+      importClaudeMemory = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Provide ~/.pi/agent/CLAUDE.md as an out-of-store symlink to the live
+          ~/.claude/CLAUDE.md, so pi's native context-file discovery loads Sam's
+          global development standards in every working directory and Claude-side
+          edits flow through without rebuilds.
+        '';
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -349,6 +445,14 @@ in {
       // lib.optionalAttrs (cfg.extensions.webAccess.enable && cfg.extensions.webAccess.manageConfig && cfg.extensions.webAccess.config != {}) {
         ".pi/agent/web-search.json".source =
           jsonFormat.generate "pi-web-search.json" cfg.extensions.webAccess.config;
+      }
+      // lib.optionalAttrs (cfg.permissions.enable && cfg.permissions.manageConfig) {
+        ".pi/agent/extensions/pi-permission-system/config.json".source =
+          jsonFormat.generate "pi-permission-config.json" permissionConfig;
+      }
+      // lib.optionalAttrs cfg.instructions.importClaudeMemory {
+        ".pi/agent/CLAUDE.md".source =
+          config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/CLAUDE.md";
       }
       // builtins.foldl'
       (acc: e:
