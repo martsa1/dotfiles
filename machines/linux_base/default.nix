@@ -25,7 +25,9 @@
     kdePackages.okular
     killall
     lua-language-server
+    mate-polkit # polkit auth agent: GUI password prompts for privileged actions
     mupdf
+    numlockx # enable numlock at session start (see startup.i3)
     pavucontrol
     peek
     playerctl
@@ -35,6 +37,7 @@
     signal-desktop
     spotify
     xclip
+    xautolock # auto-lock launcher; see dotfiles/i3/scripts/lock.sh
     thunar
     thunar-archive-plugin
     thunar-volman
@@ -154,6 +157,19 @@
       export DISPLAY=:0
       # export PATH=$HOME/.nix-profile/bin
 
+      # polybar.service is wanted by tray.target, which is reached before i3
+      # has created its IPC socket. Without this wait, polybar's internal/i3
+      # module gets disabled at first start ("Could not find i3 socket: i3
+      # --get-socketpath failed with exit code 1") and the bar comes up broken
+      # until a manual `systemctl --user restart polybar`. It never self-heals
+      # because polybar stays alive, so Restart=on-failure never fires.
+      i3_socket=""
+      for _ in $(seq 1 50); do
+        i3_socket=$(${pkgs.i3}/bin/i3 --get-socketpath 2>/dev/null) && [ -n "$i3_socket" ] && break
+        sleep 0.2
+      done
+      export I3SOCK="$i3_socket"
+
       . /home/sam/.nix-profile/etc/profile.d/hm-session-vars.sh
       export PATH="${pkgs.ripgrep.outPath}/bin:$PATH"
       export PATH="${pkgs.xrandr.outPath}/bin:$PATH"
@@ -250,6 +266,10 @@
   xdg.enable = true;
   xdg.configFile = {
     "nixpkgs/config.nix".source = ../../config.nix;
+    # lock.sh is referenced by the i3 xautolock startup line; deploying it via
+    # HM gives it a stable path on every host, regardless of where the flake
+    # repo is checked out.
+    "i3/scripts/lock.sh".source = ../../dotfiles/i3/scripts/lock.sh;
     # "i3/config".source = "${pkgs.i3-config}/config";
     # "i3/config".onChange = "${pkgs.i3}/bin/i3-msg -s /run/user/1000/i3/ipc-socket.* restart && systemctl --user restart polybar";
 

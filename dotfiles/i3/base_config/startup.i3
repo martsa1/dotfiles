@@ -7,13 +7,8 @@
 exec --no-startup-id mate-polkit & disown
 {% endif %}
 
-{% if ansible_hostname not in ("sam_laptop", "fswbsk088") %}
-# I want pretty GUI transitions and stuff!
-exec --no-startup-id compton -f & disown
-{% endif %}
-
 # # I also want to get a browser, terminal and music to start on login
-exec firefox-dev & disown
+exec firefox-devedition & disown
 exec spotify & disown
 exec alacritty & disown
 
@@ -24,26 +19,15 @@ exec --no-startup-id flameshot --min_at_startup & disown
 # Enable numlock by default
 exec --no-startup-id numlockx on
 
-{% if ansible_hostname not in ("sam_laptop", "sm-fswbsk088") %}
-# Network Manager Applet & gnome settings daemon
-exec --no-startup-id nm-applet
-exec --no-startup-id gnome-settings-daemon
-{% endif %}
+# Lock on timeout after 5 minutes. lock.sh is deployed by home-manager to
+# ~/.config/i3/scripts/lock.sh (see linux_base), so this works on every host.
+exec --no-startup-id xautolock -time 5 -locker ~/.config/i3/scripts/lock.sh
 
-{% if ansible_hostname not in ("sam_laptop", "sm-fswbsk088") %}
-# Lock on timeout
-exec --no-startup-id xautolock -time 5 -locker ~/code/personal/dotfiles/i3/scripts/lock.sh
-{% else %}
-# Lock on timeout
-exec --no-startup-id xautolock -time 5 -locker ~/.config/nixpkgs/dotfiles/i3/scripts/lock.sh
-{% endif %}
-
-{% if ansible_hostname not in ("sam_laptop", "sm-fswbsk088") %}
-# Set the desktop background
-exec --no-startup-id feh --bg-scale ~/Pictures/desktop.jpg
-#{% else %}
-#exec --no-startup-id feh --bg-scale ~/.background-image
-{% endif %}
+# Set the desktop background. ~/.background-image is home-manager managed
+# (linux_base sets a default image; machine configs mkForce their own), so
+# this works on every host -- unlike the old ~/Pictures/desktop.jpg path,
+# which doesn't exist here and made feh bail out ("does not exist - skipping").
+exec --no-startup-id feh --bg-scale ~/.background-image
 
 {% if ansible_hostname in ("sm-fswbsk088") %}
 # TODO - Run a script to detect if I'm docked or not and choose layout accordingly.
@@ -66,7 +50,3 @@ exec --no-startup-id nmcli connection up Ethernet
 exec --no-startup-id nmcli connection up no2hp
 {% endif %}
 
-{% if ansible_hostname == "sam_laptop" %}
-# Setup polybar
-exec -no-startup-id systemctl --user restart polybar
-{% endif %}

@@ -21,16 +21,19 @@ set $workspace9 "9: "
 set $workspace10 "10: "
 
 #Set default workspace names on login
-exec --no-startup-id rename workspace number 1 to $workspace1
-exec --no-startup-id rename workspace number 2 to $workspace2
-exec --no-startup-id rename workspace number 3 to $workspace3
-exec --no-startup-id rename workspace number 4 to $workspace4
-exec --no-startup-id rename workspace number 5 to $workspace5
-exec --no-startup-id rename workspace number 6 to $workspace6
-exec --no-startup-id rename workspace number 7 to $workspace7
-exec --no-startup-id rename workspace number 8 to $workspace8
-exec --no-startup-id rename workspace number 9 to $workspace9
-exec --no-startup-id rename workspace number 10 to $workspace10
+# (plain i3 commands -- the old `exec --no-startup-id` prefix made i3 spawn
+# util-linux's `rename` file-renamer instead, which errored into the journal
+# and never renamed anything)
+rename workspace number 1 to $workspace1
+rename workspace number 2 to $workspace2
+rename workspace number 3 to $workspace3
+rename workspace number 4 to $workspace4
+rename workspace number 5 to $workspace5
+rename workspace number 6 to $workspace6
+rename workspace number 7 to $workspace7
+rename workspace number 8 to $workspace8
+rename workspace number 9 to $workspace9
+rename workspace number 10 to $workspace10
 
 # Allow jumping back to the previous workspace without having to remember where
 # you were
