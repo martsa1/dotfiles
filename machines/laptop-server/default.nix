@@ -10,9 +10,10 @@
   home.username = "sam";
   home.homeDirectory = "/home/sam";
 
-  # Standalone HM eval needs its own unfree gate (the NixOS
-  # configuration.nix setting doesn't apply to mkHome evals).
-  nixpkgs.config.allowUnfree = true;
+  # nixpkgs.config.allowUnfree is NOT set here: this config is also evaluated
+  # through the NixOS home-manager module (useGlobalPkgs forbids nixpkgs.*
+  # options). Standalone evals get it from mkHome in flake.nix; the NixOS
+  # path inherits the system's setting.
   home.stateVersion = "22.05";
 
   imports = [

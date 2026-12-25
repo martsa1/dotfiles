@@ -155,7 +155,16 @@
     mkHome = system: modules:
       home-manager.lib.homeManagerConfiguration {
         pkgs = nixpkgs.legacyPackages.${system};
-        modules = modules ++ builtins.attrValues self.homeModules;
+        modules = [
+          # Standalone evals (manual `home-manager switch`) supply their own
+          # nixpkgs settings: under the NixOS module (useGlobalPkgs) these
+          # come from the system config and are forbidden in user configs —
+          # mkHome only builds standalone configs, so they belong here.
+          {
+            nixpkgs.overlays = outputs.overlays;
+            nixpkgs.config.allowUnfree = true;
+          }
+        ] ++ modules ++ builtins.attrValues self.homeModules;
         extraSpecialArgs = {inherit inputs outputs;};
       };
   in {

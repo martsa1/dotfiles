@@ -20,7 +20,10 @@ in
   # into each config. tmux defaults to enabled, so a machine opts out with
   # `sm.tmux.enable = false;`.
 
-  nixpkgs.overlays = outputs.overlays ;
+  # nixpkgs.* options (overlays, allowUnfree) deliberately do NOT live here:
+  # machines/laptop-server evaluates this config through the NixOS
+  # home-manager module with useGlobalPkgs, which forbids them. They're
+  # provided by mkHome for standalone evals instead.
 
   # Alacritty config lives in the sm.alacritty module. Every machine has wanted
   # it so far, so common opts in; opt out per machine with
