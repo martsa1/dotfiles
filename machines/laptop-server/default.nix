@@ -23,6 +23,10 @@
     # don't want on the server.
   ];
 
+  # T3 Code remote server (modules/home-manager/t3-code-server.nix). The
+  # matching firewall port is opened in configuration.nix.
+  sm.t3-code-server.enable = true;
+
   programs.git = {
     # Setting this option might override default signing key selection...?
     signing.key = lib.mkForce "61CB737879759A958B6B886626E45D5144EF59EA";

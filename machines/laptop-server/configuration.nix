@@ -101,6 +101,9 @@
         home = "/home/sam";
         isNormalUser = true;
         shell = pkgs.zsh;
+        # Keep the user manager running at boot so the t3 service starts
+        # without an active login session.
+        linger = true;
       };
     };
   };
@@ -162,6 +165,7 @@
     22
     8123
     8097 # temp...
+    3773 # t3 remote server
   ];
   # networking.firewall.allowedUDPPorts = [ ... ];
   networking.firewall = {

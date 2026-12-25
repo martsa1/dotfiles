@@ -218,6 +218,14 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # Manage sam's home through the NixOS module so comin deploys user
+          # config too (retires manual `home-manager switch` on the host).
+          home-manager.users.sam = import ./machines/laptop-server/default.nix;
+          # mkHome injects homeModules via homeManagerConfiguration; the NixOS
+          # module path needs the equivalent — common/default.nix enables
+          # sm.alacritty / sm.zsh, which only exist as injected modules.
+          home-manager.sharedModules = builtins.attrValues self.homeModules;
+          home-manager.extraSpecialArgs = { inherit inputs outputs; };
         }
       ];
 

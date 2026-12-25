@@ -19,6 +19,7 @@
   i3-config = import ./i3-config.nix;
   rofi = import ./rofi.nix;
   ssh = import ./ssh.nix;
+  t3-code-server = import ./t3-code-server.nix;
   tmux = import ./tmux.nix;
   zsh = import ./zsh.nix;
 }
