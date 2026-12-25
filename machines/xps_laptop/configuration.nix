@@ -151,6 +151,11 @@
 
   services.earlyoom.enable = true;
 
+  # Unlock the user keyring at login (org.freedesktop.secrets): the T3
+  # desktop app stores its connection catalog there — without it, pairing a
+  # new environment fails with "Desktop secure storage is unavailable".
+  security.pam.services.lightdm.enableGnomeKeyring = true;
+
   security.sudo.extraConfig = "Defaults pwfeedback";
 
   # Enable touchpad support (enabled default in most desktopManager).

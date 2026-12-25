@@ -219,6 +219,12 @@
 
   # Enable GPGAgent
   programs.gpg.enable = true;
+  # Start gnome-keyring in the session — provides org.freedesktop.secrets
+  # (the T3 desktop app's connection catalog lives there) plus the ssh
+  # secrets component. PAM unlock-at-login is wired per-machine on the
+  # NixOS side (security.pam.services.<dm>.enableGnomeKeyring).
+  services.gnome-keyring.enable = true;
+
   services.gpg-agent = {
     enable = true;
     #pinentryFlavor = "qt";
