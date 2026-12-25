@@ -4,7 +4,7 @@
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
     # nixpkgs.url = "github:nixos/nixpkgs/master";
-    nixpkgs.url = "github:nixos/nixpkgs/39b5f66b5e5b20ccd09f8bb68dfb44126068fe94";
+    nixpkgs.url = "github:nixos/nixpkgs/e77a0053d89cb474ca65891462d1beca750ced52";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable-small";
 
