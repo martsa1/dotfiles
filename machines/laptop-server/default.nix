@@ -24,9 +24,10 @@
     # don't want on the server.
   ];
 
-  # T3 Code remote server (modules/home-manager/t3-code-server.nix). The
-  # matching firewall port is opened in configuration.nix.
+  # T3 Code remote server (modules/home-manager/t3-code-server.nix) — both
+  # harnesses. The matching firewall port is opened in configuration.nix.
   sm.t3-code-server.enable = true;
+  sm.t3-code-server.harnesses = ["pi" "claude-code"];
 
   programs.git = {
     # Setting this option might override default signing key selection...?

@@ -6,7 +6,7 @@
 # k1, laptop-server, and any future host. The comin input module is injected
 # universally by mkNixos in flake.nix; this module only carries the shared,
 # opinionated service settings.
-{config, lib, ...}: let
+{config, lib, pkgs, inputs, ...}: let
   cfg = config.sm.comin;
 in {
   options.sm.comin = {
@@ -19,6 +19,10 @@ in {
     # token on the remote.
     services.comin = {
       enable = true;
+      # comin's module defaults services.comin.package to `pkgs.comin`, which
+      # doesn't exist in nixpkgs — without this override the host config fails
+      # to evaluate with "comin cannot be found in pkgs".
+      package = inputs.comin.packages.${pkgs.system}.default;
       remotes = [
         {
           name = "github";
