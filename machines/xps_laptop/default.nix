@@ -8,6 +8,21 @@
 
   sm.ssh.enable = true;
 
+  # pi coding agent: declarative config + kernel-enforced sandbox
+  # (@erichll/pi-sandbox, the same sandbox-runtime as Claude Code) + sub-agents
+  # inside the boundary. The network allowlist is the module default — the
+  # seven domains ported from ~/.claude/settings.json.
+  sm.pi.enable = true;
+  # Per-connection review instead of strict allowlist: unmatched destinations
+  # go to pi-auto-review / interactive approval (hostname+port, one-shot) so
+  # ad-hoc research fetches work. Package-registry + github infra stays
+  # statically allowed via the module default.
+  sm.pi.sandbox.network.strictAllowlist = false;
+  sm.pi.extensions.subagents.allowedNativeAgents = [
+    "worker"
+    "reviewer"
+  ];
+
   sm.i3-config = {
     enable = true;
     hostname = "xps-laptop";
